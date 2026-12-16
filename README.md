@@ -291,7 +291,8 @@ trap, by `np_trace_flush`, or by `np_trace_shutdown`.
 | --- | --- |
 | `201`, or `200` duplicate | delivered; the spool file is removed |
 | `400` | **never retried** — it is a contract violation. Dead-lettered under `failed/` |
-| `401` / `403` | cached token discarded, event dead-lettered |
+| `401` | cached token discarded, event dead-lettered |
+| `403` | event dead-lettered; the token is kept, since a new one would be refused the same way |
 | `5xx`, network error, timeout | retried up to `NP_TRACE_MAX_RETRIES`, then dead-lettered |
 
 Because the spool file's **name is the event id**, re-POSTing after a crash is

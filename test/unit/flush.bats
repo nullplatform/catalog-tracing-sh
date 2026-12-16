@@ -102,3 +102,25 @@ seed_and() {
   '
   assert_out 'removed'
 }
+
+flush_answered() {
+  seed_and 2 '
+    np__post_event() { printf "%s" "'"$1"'"; }
+    printf "9999999999\ncached\n" >"$NP_TRACE_DIR/token"
+    np_trace_flush
+    if [ -f "$NP_TRACE_DIR/token" ]; then token=kept; else token=dropped; fi
+    printf "%s token=%s spool=%s failed=%s" \
+      "$(cut -f3 "$NP_TRACE_DIR/drops.log" | sort -u | tr "\n" ",")" \
+      "$token" "$(np__spool_count)" "$(ls "$NP_TRACE_DIR/failed" | wc -l | tr -d " ")"
+  '
+}
+
+@test "a 401 discards the cached token and dead-letters the event" {
+  flush_answered 401
+  assert_out 'unauthorized 401, token=dropped spool=0 failed=2'
+}
+
+@test "a 403 dead-letters the event and keeps the cached token" {
+  flush_answered 403
+  assert_out 'forbidden 403, token=kept spool=0 failed=2'
+}
