@@ -44,9 +44,12 @@ np_trace_flush() {
         # A contract violation. Never retried — retrying cannot change it.
         np__fail_event "$_flush_file" "rejected 400"
         ;;
-      401 | 403)
+      401)
         rm -f "$NP_TRACE_DIR/token" 2>/dev/null || :
-        np__fail_event "$_flush_file" "unauthorized $_flush_code"
+        np__fail_event "$_flush_file" "unauthorized 401"
+        ;;
+      403)
+        np__fail_event "$_flush_file" "forbidden 403"
         ;;
       *)
         _flush_n=$(( $(np__attempts_of "$_flush_file") + 1 ))
